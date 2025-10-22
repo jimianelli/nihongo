@@ -1,0 +1,1002 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Jim's Japanese practice</title>
+  <style>
+    :root {
+      color-scheme: light dark;
+      font-family: "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+      background-color: #f5f5f7;
+      color: #1f1f23;
+    }
+
+    body {
+      margin: 0;
+      display: flex;
+      min-height: 100vh;
+      justify-content: center;
+      align-items: center;
+      background: radial-gradient(circle at top, #f8fafc, #e2e8f0);
+    }
+
+    main {
+      background: rgba(255, 255, 255, 0.9);
+      box-shadow: 0 20px 40px rgba(15, 23, 42, 0.15);
+      border-radius: 20px;
+      padding: 2.5rem;
+      max-width: 520px;
+      width: calc(100% - 2rem);
+    }
+
+    h1 {
+      margin-top: 0;
+      text-align: center;
+      font-size: clamp(1.75rem, 3vw, 2.4rem);
+      letter-spacing: 0.04em;
+    }
+
+    #setup {
+      display: grid;
+      gap: 0.75rem;
+      margin-bottom: 2rem;
+    }
+
+    #history {
+      display: grid;
+      gap: 0.5rem;
+      margin-top: 2.5rem;
+    }
+
+    #history h2 {
+      margin: 0;
+      font-size: 1.25rem;
+    }
+
+    #history-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: grid;
+      gap: 0.6rem;
+    }
+
+    .history-entry {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.65rem;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0.75rem 1rem;
+      background: rgba(248, 250, 252, 0.85);
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      border-radius: 12px;
+    }
+
+    .history-meta {
+      display: flex;
+      gap: 0.5rem;
+      align-items: baseline;
+      font-weight: 600;
+    }
+
+    .history-score {
+      font-weight: 600;
+    }
+
+    label {
+      font-weight: 600;
+    }
+
+    fieldset {
+      border: 1px solid #cbd5e1;
+      border-radius: 12px;
+      padding: 0.75rem 1rem;
+      display: grid;
+      gap: 0.6rem;
+      background: rgba(248, 250, 252, 0.85);
+    }
+
+    legend {
+      font-weight: 700;
+      padding: 0 0.25rem;
+    }
+
+    .option {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-weight: 500;
+    }
+
+    input[type="radio"] {
+      accent-color: #2563eb;
+    }
+
+    input[type="number"] {
+      width: 100%;
+      padding: 0.65rem;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      font-size: 1rem;
+      background: rgba(248, 250, 252, 0.85);
+      color: #0f172a;
+      caret-color: #2563eb;
+    }
+
+    .muted-text {
+      color: #64748b;
+      font-size: 0.85rem;
+    }
+
+    .toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      font-weight: 500;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .toggle input[type="checkbox"] {
+      accent-color: #2563eb;
+    }
+
+    .toggle-disabled {
+      opacity: 0.5;
+      cursor: default;
+    }
+
+    button {
+      font-weight: 600;
+      font-size: 1rem;
+      padding: 0.65rem 1rem;
+      border-radius: 12px;
+      border: none;
+      cursor: pointer;
+      transition: transform 0.1s ease, box-shadow 0.2s ease;
+    }
+
+    button:disabled {
+      cursor: not-allowed;
+      opacity: 0.6;
+      box-shadow: none;
+      transform: none;
+    }
+
+    .visually-hidden {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      border: 0;
+    }
+
+    #start-btn {
+      background: linear-gradient(135deg, #2563eb, #7c3aed);
+      color: #fff;
+      box-shadow: 0 10px 20px rgba(59, 130, 246, 0.3);
+    }
+
+    #start-btn:hover:not(:disabled) {
+      transform: translateY(-1px);
+      box-shadow: 0 14px 28px rgba(59, 130, 246, 0.35);
+    }
+
+    #flashcard {
+      display: none;
+      gap: 1.15rem;
+    }
+
+    .symbol {
+      font-size: clamp(4.5rem, 12vw, 6rem);
+      text-align: center;
+      font-weight: 700;
+      border-radius: 18px;
+      padding: 1.5rem;
+      background: linear-gradient(135deg, rgba(96, 165, 250, 0.15), rgba(129, 140, 248, 0.18));
+    }
+
+    form {
+      display: grid;
+      gap: 0.75rem;
+    }
+
+    input[type="text"] {
+      padding: 0.75rem;
+      font-size: 1.15rem;
+      border-radius: 12px;
+      border: 1px solid #cbd5e1;
+      background: rgba(248, 250, 252, 0.85);
+      color: #0f172a;
+      caret-color: #2563eb;
+    }
+
+    input::placeholder {
+      color: rgba(71, 85, 105, 0.7);
+    }
+
+    .actions {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 0.75rem;
+    }
+
+    #check-btn {
+      background: #2563eb;
+      color: #fff;
+    }
+
+    #reveal-btn {
+      background: #f1f5f9;
+      color: #0f172a;
+    }
+
+    #next-btn {
+      background: #22c55e;
+      color: #fff;
+    }
+
+    #feedback {
+      min-height: 1.25rem;
+      font-weight: 600;
+      text-align: center;
+    }
+
+    #feedback.correct {
+      color: #15803d;
+    }
+
+    #feedback.incorrect {
+      color: #b91c1c;
+    }
+
+    #hint {
+      min-height: 1.25rem;
+      margin: 0.25rem 0 0;
+      text-align: center;
+    }
+
+    #scoreboard {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.95rem;
+      color: #475569;
+      border-top: 1px solid rgba(203, 213, 225, 0.7);
+      padding-top: 1rem;
+      margin-top: 1rem;
+    }
+
+    @media (max-width: 500px) {
+      main {
+        padding: 1.75rem;
+      }
+
+      .actions {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <h1 class="visually-hidden">Jim's Japanese practice</h1>
+
+    <section id="setup">
+      <p>Select a study deck, choose how many cards you want to review, then track your score as you go.</p>
+
+      <label for="username">Username</label>
+      <input id="username" type="text" placeholder="Who is practicing today?" required />
+
+      <fieldset id="deck-options">
+        <legend>Deck</legend>
+        <label class="option">
+          <input type="radio" name="deck" value="syllabary" checked />
+          Kana Syllabary
+        </label>
+        <label class="option">
+          <input type="radio" name="deck" value="fish" />
+          Fish &amp; Seafood
+        </label>
+        <label class="option">
+          <input type="radio" name="deck" value="kanji" />
+          Core Kanji
+        </label>
+      </fieldset>
+
+      <fieldset id="script-options">
+        <legend>Script</legend>
+        <label class="option">
+          <input type="radio" name="script" value="katakana" checked />
+          Katakana
+        </label>
+        <label class="option">
+          <input type="radio" name="script" value="hiragana" />
+          Hiragana
+        </label>
+        <label class="option">
+          <input type="radio" name="script" value="mixed" />
+          Mixed
+        </label>
+      </fieldset>
+
+      <label for="card-count">Cards in this practice set</label>
+      <input id="card-count" type="number" min="5" max="46" value="46" />
+      <span id="card-count-helper" class="muted-text">Range: 5-46 cards</span>
+
+      <label id="hint-toggle-label" class="toggle">
+        <input id="hint-toggle" type="checkbox" />
+        <span>Show Kanji hints (kunyomi・onyomi)</span>
+      </label>
+
+      <button id="start-btn" type="button">Start Practice</button>
+    </section>
+
+    <section id="history" aria-live="polite">
+      <h2>Saved Scores</h2>
+      <p id="history-helper" class="muted-text">Enter a username to see previous results for that learner.</p>
+      <ul id="history-list"></ul>
+      <p id="history-empty" class="muted-text">No scores recorded yet.</p>
+    </section>
+
+    <section id="flashcard" aria-live="polite">
+      <div class="symbol" id="symbol">ア</div>
+      <p id="hint" class="muted-text" aria-live="polite"></p>
+
+      <form id="answer-form" autocomplete="off">
+        <label for="answer-input" class="visually-hidden">Your answer</label>
+        <input id="answer-input" type="text" placeholder="Enter the romaji reading" required />
+
+        <div class="actions">
+          <button id="check-btn" type="submit">Check</button>
+          <button id="reveal-btn" type="button">Reveal Answer</button>
+          <button id="next-btn" type="button" disabled>Next Card</button>
+        </div>
+      </form>
+
+      <div id="feedback" role="status"></div>
+
+      <div id="scoreboard">
+        <span id="score">Score: 0 / 0</span>
+        <span id="progress">Card 0 of 0</span>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    // Shared syllabary with katakana, hiragana, and accepted romaji spellings.
+    const SYLLABARY = [
+      { katakana: "ア", hiragana: "あ", answers: ["a"] },
+      { katakana: "イ", hiragana: "い", answers: ["i"] },
+      { katakana: "ウ", hiragana: "う", answers: ["u"] },
+      { katakana: "エ", hiragana: "え", answers: ["e"] },
+      { katakana: "オ", hiragana: "お", answers: ["o"] },
+      { katakana: "カ", hiragana: "か", answers: ["ka"] },
+      { katakana: "キ", hiragana: "き", answers: ["ki"] },
+      { katakana: "ク", hiragana: "く", answers: ["ku"] },
+      { katakana: "ケ", hiragana: "け", answers: ["ke"] },
+      { katakana: "コ", hiragana: "こ", answers: ["ko"] },
+      { katakana: "サ", hiragana: "さ", answers: ["sa"] },
+      { katakana: "シ", hiragana: "し", answers: ["shi", "si"] },
+      { katakana: "ス", hiragana: "す", answers: ["su"] },
+      { katakana: "セ", hiragana: "せ", answers: ["se"] },
+      { katakana: "ソ", hiragana: "そ", answers: ["so"] },
+      { katakana: "タ", hiragana: "た", answers: ["ta"] },
+      { katakana: "チ", hiragana: "ち", answers: ["chi", "ti"] },
+      { katakana: "ツ", hiragana: "つ", answers: ["tsu", "tu"] },
+      { katakana: "テ", hiragana: "て", answers: ["te"] },
+      { katakana: "ト", hiragana: "と", answers: ["to"] },
+      { katakana: "ナ", hiragana: "な", answers: ["na"] },
+      { katakana: "ニ", hiragana: "に", answers: ["ni"] },
+      { katakana: "ヌ", hiragana: "ぬ", answers: ["nu"] },
+      { katakana: "ネ", hiragana: "ね", answers: ["ne"] },
+      { katakana: "ノ", hiragana: "の", answers: ["no"] },
+      { katakana: "ハ", hiragana: "は", answers: ["ha"] },
+      { katakana: "ヒ", hiragana: "ひ", answers: ["hi"] },
+      { katakana: "フ", hiragana: "ふ", answers: ["fu", "hu"] },
+      { katakana: "ヘ", hiragana: "へ", answers: ["he"] },
+      { katakana: "ホ", hiragana: "ほ", answers: ["ho"] },
+      { katakana: "マ", hiragana: "ま", answers: ["ma"] },
+      { katakana: "ミ", hiragana: "み", answers: ["mi"] },
+      { katakana: "ム", hiragana: "む", answers: ["mu"] },
+      { katakana: "メ", hiragana: "め", answers: ["me"] },
+      { katakana: "モ", hiragana: "も", answers: ["mo"] },
+      { katakana: "ヤ", hiragana: "や", answers: ["ya"] },
+      { katakana: "ユ", hiragana: "ゆ", answers: ["yu"] },
+      { katakana: "ヨ", hiragana: "よ", answers: ["yo"] },
+      { katakana: "ラ", hiragana: "ら", answers: ["ra"] },
+      { katakana: "リ", hiragana: "り", answers: ["ri"] },
+      { katakana: "ル", hiragana: "る", answers: ["ru"] },
+      { katakana: "レ", hiragana: "れ", answers: ["re"] },
+      { katakana: "ロ", hiragana: "ろ", answers: ["ro"] },
+      { katakana: "ワ", hiragana: "わ", answers: ["wa"] },
+      { katakana: "ヲ", hiragana: "を", answers: ["wo", "o"] },
+      { katakana: "ン", hiragana: "ん", answers: ["n", "nn"] }
+    ];
+
+    const FISH_DECK = [
+      { prompt: "まぐろ", answers: ["tuna"] },
+      { prompt: "さけ", answers: ["salmon"] },
+      { prompt: "たい", answers: ["sea bream"] },
+      { prompt: "ぶり", answers: ["yellowtail", "amberjack"] },
+      { prompt: "さば", answers: ["mackerel"] },
+      { prompt: "かつお", answers: ["bonito"] },
+      { prompt: "ひらめ", answers: ["flounder"] },
+      { prompt: "うなぎ", answers: ["eel"] },
+      { prompt: "たこ", answers: ["octopus"] },
+      { prompt: "いか", answers: ["squid"] },
+      { prompt: "えび", answers: ["shrimp"] },
+      { prompt: "かに", answers: ["crab"] },
+      { prompt: "ほたて", answers: ["scallop"] },
+      { prompt: "あじ", answers: ["horse mackerel", "aji"] },
+      { prompt: "さんま", answers: ["pacific saury", "saury"] },
+      { prompt: "しらす", answers: ["whitebait"] },
+      { prompt: "かき", answers: ["oyster"] },
+      { prompt: "しじみ", answers: ["clam", "shijimi"] },
+      { prompt: "うに", answers: ["sea urchin"] },
+      { prompt: "くらげ", answers: ["jellyfish"] }
+    ];
+
+    const KANJI_DECK = [
+      { prompt: "日", answers: ["sun", "day"], kunyomi: "ひ・び", onyomi: "ニチ・ジツ", example: "日本 (にほん)・日曜日 (にちようび)", reading: "ひ" },
+      { prompt: "月", answers: ["moon", "month"], kunyomi: "つき", onyomi: "ゲツ・ガツ", example: "月曜日 (げつようび)・一月 (いちがつ)", reading: "つき" },
+      { prompt: "火", answers: ["fire"], kunyomi: "ひ", onyomi: "カ", example: "火曜日 (かようび)・火山 (かざん)", reading: "ひ" },
+      { prompt: "水", answers: ["water"], kunyomi: "みず", onyomi: "スイ", example: "水曜日 (すいようび)・水田 (すいでん)", reading: "みず" },
+      { prompt: "木", answers: ["tree", "wood"], kunyomi: "き・こ", onyomi: "モク・ボク", example: "木曜日 (もくようび)・木材 (もくざい)", reading: "き" },
+      { prompt: "金", answers: ["gold", "money", "metal"], kunyomi: "かね", onyomi: "キン・コン", example: "金曜日 (きんようび)・お金 (おかね)", reading: "かね" },
+      { prompt: "土", answers: ["earth", "soil"], kunyomi: "つち", onyomi: "ド・ト", example: "土曜日 (どようび)・土地 (とち)", reading: "つち" },
+      { prompt: "人", answers: ["person", "human"], kunyomi: "ひと", onyomi: "ジン・ニン", example: "日本人 (にほんじん)・三人 (さんにん)", reading: "ひと" },
+      { prompt: "女", answers: ["woman", "female"], kunyomi: "おんな", onyomi: "ジョ・ニョ", example: "女性 (じょせい)・女の子 (おんなのこ)", reading: "おんな" },
+      { prompt: "男", answers: ["man", "male"], kunyomi: "おとこ", onyomi: "ダン・ナン", example: "男性 (だんせい)・男の子 (おとこのこ)", reading: "おとこ" },
+      { prompt: "子", answers: ["child"], kunyomi: "こ", onyomi: "シ", example: "子供 (こども)・電子 (でんし)", reading: "こ" },
+      { prompt: "山", answers: ["mountain"], kunyomi: "やま", onyomi: "サン", example: "富士山 (ふじさん)・登山 (とざん)", reading: "やま" },
+      { prompt: "川", answers: ["river"], kunyomi: "かわ", onyomi: "セン", example: "川辺 (かわべ)・河川 (かせん)", reading: "かわ" },
+      { prompt: "田", answers: ["rice field", "field", "rice paddy"], kunyomi: "た", onyomi: "デン", example: "田んぼ (たんぼ)・田園 (でんえん)", reading: "た" },
+      { prompt: "手", answers: ["hand"], kunyomi: "て", onyomi: "シュ", example: "上手 (じょうず)・手紙 (てがみ)", reading: "て" },
+      { prompt: "目", answers: ["eye"], kunyomi: "め", onyomi: "モク", example: "目標 (もくひょう)・一目 (ひとめ)", reading: "め" },
+      { prompt: "口", answers: ["mouth"], kunyomi: "くち", onyomi: "コウ", example: "人口 (じんこう)・出口 (でぐち)", reading: "くち" },
+      { prompt: "耳", answers: ["ear"], kunyomi: "みみ", onyomi: "ジ", example: "耳鼻科 (じびか)・空耳 (そらみみ)", reading: "みみ" },
+      { prompt: "上", answers: ["up", "above"], kunyomi: "うえ・あ(げる)", onyomi: "ジョウ", example: "以上 (いじょう)・上手 (じょうず)", reading: "うえ" },
+      { prompt: "下", answers: ["down", "below"], kunyomi: "した・さ(げる)", onyomi: "カ・ゲ", example: "以下 (いか)・地下 (ちか)", reading: "した" }
+    ];
+
+    const MIN_CARDS = 5;
+    const STORAGE_KEY = "kanaScoreHistory";
+
+    const setupSection = document.getElementById("setup");
+    const flashcardSection = document.getElementById("flashcard");
+    const symbolEl = document.getElementById("symbol");
+    const form = document.getElementById("answer-form");
+    const input = document.getElementById("answer-input");
+    const checkBtn = document.getElementById("check-btn");
+    const revealBtn = document.getElementById("reveal-btn");
+    const nextBtn = document.getElementById("next-btn");
+    const feedback = document.getElementById("feedback");
+    const scoreEl = document.getElementById("score");
+    const progressEl = document.getElementById("progress");
+    const cardCountInput = document.getElementById("card-count");
+    const startBtn = document.getElementById("start-btn");
+    const cardCountHelper = document.getElementById("card-count-helper");
+    const scriptRadios = document.querySelectorAll('input[name="script"]');
+    const scriptFieldset = document.getElementById("script-options");
+    const deckRadios = document.querySelectorAll('input[name="deck"]');
+    const usernameInput = document.getElementById("username");
+    const hintToggle = document.getElementById("hint-toggle");
+    const hintToggleLabel = document.getElementById("hint-toggle-label");
+    const historySection = document.getElementById("history");
+    const historyList = document.getElementById("history-list");
+    const historyEmpty = document.getElementById("history-empty");
+    const historyHelper = document.getElementById("history-helper");
+    const hintEl = document.getElementById("hint");
+
+    let currentDeck = [];
+    let currentIndex = 0;
+    let score = { correct: 0, total: 0 };
+    let hasEvaluated = false;
+    let audioContext;
+    let currentUser = "";
+    let currentScript = "katakana";
+    let currentDeckId = "syllabary";
+    let hintsEnabled = false;
+    let japaneseVoice = null;
+
+    function selectJapaneseVoice() {
+      if (typeof speechSynthesis === "undefined") return null;
+      const voices = speechSynthesis.getVoices();
+      if (!voices || voices.length === 0) return null;
+      const primary = voices.find((voice) => voice.lang && voice.lang.toLowerCase().startsWith("ja"));
+      if (primary) return primary;
+      return voices.find((voice) => voice.lang && voice.lang.toLowerCase().includes("ja")) || null;
+    }
+
+    function speakJapanese(text) {
+      if (!text || typeof window.SpeechSynthesisUtterance === "undefined" || typeof speechSynthesis === "undefined") return;
+      if (!japaneseVoice) {
+        japaneseVoice = selectJapaneseVoice();
+      }
+      const utterance = new SpeechSynthesisUtterance(text);
+      utterance.lang = "ja-JP";
+      if (japaneseVoice) {
+        utterance.voice = japaneseVoice;
+      }
+      speechSynthesis.speak(utterance);
+    }
+
+    if (typeof speechSynthesis !== "undefined") {
+      japaneseVoice = selectJapaneseVoice();
+      speechSynthesis.addEventListener("voiceschanged", () => {
+        japaneseVoice = selectJapaneseVoice();
+      });
+    }
+
+    function shuffle(array) {
+      const copy = array.slice();
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function clamp(value, min, max) {
+      return Math.min(max, Math.max(min, value));
+    }
+
+    function loadHistory() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return [];
+        const parsed = JSON.parse(raw);
+        return Array.isArray(parsed) ? parsed : [];
+      } catch (error) {
+        console.warn("Unable to load score history:", error);
+        return [];
+      }
+    }
+
+    function saveHistory(entries) {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(entries));
+      } catch (error) {
+        console.warn("Unable to save score history:", error);
+      }
+    }
+
+    function formatDateLabel(timestamp) {
+      const date = new Date(timestamp);
+      if (Number.isNaN(date.getTime())) return "Unknown date";
+      return date.toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" });
+    }
+
+    function formatTimeLabel(timestamp) {
+      const date = new Date(timestamp);
+      if (Number.isNaN(date.getTime())) return "";
+      return date.toLocaleTimeString(undefined, { hour: "2-digit", minute: "2-digit" });
+    }
+
+    function describeScript(script) {
+      if (script === "hiragana") return "Hiragana";
+      if (script === "mixed") return "Mixed scripts";
+      return "Katakana";
+    }
+
+    function describeDeckContext(deck, script) {
+      if (deck === "kanji") return "Core Kanji";
+      if (deck === "fish") return "Fish & Seafood";
+      return `Kana • ${describeScript(script || "katakana")}`;
+    }
+
+    function renderHistory(username) {
+      historyHelper.style.color = "";
+      const history = loadHistory();
+      const trimmedName = username.trim();
+      const filtered = trimmedName
+        ? history.filter((entry) => entry.username && entry.username.toLowerCase() === trimmedName.toLowerCase())
+        : [];
+
+      if (trimmedName) {
+        historyHelper.textContent = filtered.length === 0
+          ? `No saved scores for ${trimmedName} yet.`
+          : `Showing saved scores for ${trimmedName}.`;
+      } else {
+        historyHelper.textContent = "Enter a username to see previous results for that learner.";
+      }
+
+      historyList.innerHTML = "";
+
+      if (filtered.length === 0) {
+        historyEmpty.textContent = trimmedName
+          ? `No saved scores for ${trimmedName} yet.`
+          : "No scores recorded yet.";
+        historyEmpty.style.display = "block";
+        return;
+      }
+
+      historyEmpty.style.display = "none";
+
+      filtered
+        .slice()
+        .sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp))
+        .slice(0, 10)
+        .forEach((entry) => {
+          const item = document.createElement("li");
+          item.className = "history-entry";
+
+          const meta = document.createElement("div");
+          meta.className = "history-meta";
+          const dateSpan = document.createElement("span");
+          dateSpan.textContent = formatDateLabel(entry.timestamp);
+          const timeSpan = document.createElement("span");
+          timeSpan.className = "muted-text";
+          const timeText = formatTimeLabel(entry.timestamp);
+          timeSpan.textContent = timeText ? `@ ${timeText}` : "";
+          const deckSpan = document.createElement("span");
+          deckSpan.className = "muted-text";
+          const deckId = entry.deck || "syllabary";
+          const scriptId = deckId === "syllabary" ? (entry.script || "katakana") : null;
+          deckSpan.textContent = describeDeckContext(deckId, scriptId);
+          meta.append(dateSpan);
+          if (timeText) {
+            meta.append(timeSpan);
+          }
+          meta.append(deckSpan);
+
+          const scoreSpan = document.createElement("span");
+          scoreSpan.className = "history-score";
+          const totalValueRaw = Number(entry.total);
+          const correctValueRaw = Number(entry.correct);
+          const totalValue = Number.isFinite(totalValueRaw) ? totalValueRaw : 0;
+          const correctValue = Number.isFinite(correctValueRaw) ? correctValueRaw : 0;
+          const fallbackAccuracy = totalValue > 0 ? Math.round((correctValue / totalValue) * 100) : 0;
+          const accuracyValue = typeof entry.accuracy === "number" ? entry.accuracy : fallbackAccuracy;
+          scoreSpan.textContent = `${correctValue} / ${totalValue} (${accuracyValue}%)`;
+
+          item.append(meta, scoreSpan);
+          historyList.append(item);
+        });
+    }
+
+    function recordSession(result) {
+      const history = loadHistory();
+      history.push(result);
+      saveHistory(history);
+      renderHistory(result.username);
+    }
+
+    function getDeckPool(deck, script) {
+      if (deck === "fish") {
+        return FISH_DECK.map((entry) => ({
+          symbol: entry.prompt,
+          answers: entry.answers,
+          hint: entry.hint || "",
+          speech: entry.prompt
+        }));
+      }
+
+      if (deck === "kanji") {
+        const splitReading = (value) => {
+          if (!value) return "";
+          return value.split(/[・・,、\s()]+/).filter(Boolean)[0] || "";
+        };
+
+        return KANJI_DECK.map((entry) => ({
+          symbol: entry.prompt,
+          answers: entry.answers,
+          hint: [
+            entry.kunyomi ? `訓: ${entry.kunyomi}` : "",
+            entry.onyomi ? `音: ${entry.onyomi}` : "",
+            entry.example ? `例: ${entry.example}` : ""
+          ].filter(Boolean).join(" / "),
+          speech: entry.reading || splitReading(entry.kunyomi) || splitReading(entry.onyomi) || entry.prompt
+        }));
+      }
+
+      if (script === "mixed") {
+        return SYLLABARY.flatMap((entry) => ([
+          { symbol: entry.katakana, answers: entry.answers, hint: "", speech: entry.katakana },
+          { symbol: entry.hiragana, answers: entry.answers, hint: "", speech: entry.hiragana }
+        ]));
+      }
+
+      return SYLLABARY.map((entry) => ({
+        symbol: script === "hiragana" ? entry.hiragana : entry.katakana,
+        answers: entry.answers,
+        hint: "",
+        speech: script === "hiragana" ? entry.hiragana : entry.katakana
+      }));
+    }
+
+    function getSelectedDeck() {
+      const selected = document.querySelector('input[name="deck"]:checked');
+      return selected ? selected.value : "syllabary";
+    }
+
+    function getSelectedScript() {
+      const selected = document.querySelector('input[name="script"]:checked');
+      return selected ? selected.value : "katakana";
+    }
+
+    function updateHintForCurrentCard() {
+      if (!hintsEnabled || currentDeckId !== "kanji" || !currentDeck.length) {
+        hintEl.textContent = "";
+        return;
+      }
+
+      const card = currentDeck[currentIndex];
+      hintEl.textContent = card && card.hint ? card.hint : "";
+    }
+
+    function updateCardCountBounds() {
+      const deckId = getSelectedDeck();
+      const script = getSelectedScript();
+      const maxCards = getDeckPool(deckId, script).length;
+      cardCountInput.max = String(maxCards);
+      cardCountHelper.textContent = `Range: ${MIN_CARDS}-${maxCards} cards`;
+
+      const currentValue = parseInt(cardCountInput.value, 10);
+      const limited = clamp(isNaN(currentValue) ? maxCards : currentValue, MIN_CARDS, maxCards);
+      if (currentValue !== limited) {
+        cardCountInput.value = String(limited);
+      }
+
+      const scriptEnabled = deckId === "syllabary";
+      scriptFieldset.style.opacity = scriptEnabled ? "1" : "0.6";
+      scriptFieldset.style.pointerEvents = scriptEnabled ? "auto" : "none";
+      scriptFieldset.setAttribute("aria-disabled", String(!scriptEnabled));
+      scriptRadios.forEach((radio) => {
+        radio.disabled = !scriptEnabled;
+      });
+      if (deckId === "fish") {
+        input.placeholder = "Enter the English name";
+      } else if (deckId === "kanji") {
+        input.placeholder = "Enter the English meaning";
+      } else {
+        input.placeholder = "Enter the romaji reading";
+      }
+
+      const hintSupported = deckId === "kanji";
+      hintToggle.disabled = !hintSupported;
+      hintToggleLabel.classList.toggle("toggle-disabled", !hintSupported);
+      if (!hintSupported) {
+        hintsEnabled = false;
+        hintToggle.checked = false;
+        hintEl.textContent = "";
+      } else {
+        hintsEnabled = hintToggle.checked;
+      }
+
+      updateHintForCurrentCard();
+    }
+
+    function ensureAudioContext() {
+      if (audioContext) {
+        if (audioContext.state === "suspended") {
+          audioContext.resume();
+        }
+        return;
+      }
+
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (!AudioCtx) return;
+      audioContext = new AudioCtx();
+    }
+
+    function playFeedbackSound(isCorrect) {
+      if (!audioContext) return;
+
+      const now = audioContext.currentTime;
+      const oscillator = audioContext.createOscillator();
+      const gain = audioContext.createGain();
+
+      oscillator.connect(gain);
+      gain.connect(audioContext.destination);
+
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.linearRampToValueAtTime(0.2, now + 0.01);
+
+      if (isCorrect) {
+        oscillator.type = "sine";
+        oscillator.frequency.setValueAtTime(880, now);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.25);
+        oscillator.start(now);
+        oscillator.stop(now + 0.25);
+      } else {
+        oscillator.type = "square";
+        oscillator.frequency.setValueAtTime(220, now);
+        oscillator.frequency.linearRampToValueAtTime(150, now + 0.25);
+        gain.gain.linearRampToValueAtTime(0.0001, now + 0.35);
+        oscillator.start(now);
+        oscillator.stop(now + 0.35);
+      }
+    }
+
+    function resetFeedback() {
+      feedback.textContent = "";
+      feedback.classList.remove("correct", "incorrect");
+    }
+
+    function updateScoreboard() {
+      const accuracy = score.total === 0 ? 0 : Math.round((score.correct / score.total) * 100);
+      scoreEl.textContent = `Score: ${score.correct} / ${score.total} (${accuracy}%)`;
+      progressEl.textContent = `Card ${Math.min(currentIndex + 1, currentDeck.length)} of ${currentDeck.length}`;
+    }
+
+    function showCard() {
+      const card = currentDeck[currentIndex];
+      symbolEl.textContent = card.symbol;
+      updateHintForCurrentCard();
+      input.value = "";
+      input.disabled = false;
+      input.focus();
+      hasEvaluated = false;
+      nextBtn.disabled = true;
+      checkBtn.disabled = false;
+      revealBtn.disabled = false;
+      resetFeedback();
+    }
+
+    function startPractice() {
+      const user = usernameInput.value.trim();
+      if (!user) {
+        usernameInput.focus();
+        historyHelper.textContent = "Please enter a username to begin.";
+        historyHelper.style.color = "#b91c1c";
+        return;
+      }
+
+      historyHelper.style.color = "";
+      currentUser = user;
+
+      if (typeof speechSynthesis !== "undefined") {
+        if (!japaneseVoice) {
+          japaneseVoice = selectJapaneseVoice();
+        }
+        speechSynthesis.getVoices();
+      }
+
+      const deckId = getSelectedDeck();
+      currentDeckId = deckId;
+      const script = getSelectedScript();
+      currentScript = script;
+      const deckPool = getDeckPool(deckId, script);
+      const maxCards = deckPool.length;
+      const requestedCount = parseInt(cardCountInput.value, 10);
+      const limitedCount = clamp(isNaN(requestedCount) ? maxCards : requestedCount, MIN_CARDS, maxCards);
+      cardCountInput.value = String(limitedCount);
+      currentDeck = shuffle(deckPool).slice(0, limitedCount);
+      currentIndex = 0;
+      score = { correct: 0, total: 0 };
+      hintsEnabled = deckId === "kanji" && hintToggle.checked;
+      updateHintForCurrentCard();
+      updateScoreboard();
+      showCard();
+      setupSection.style.display = "none";
+      flashcardSection.style.display = "grid";
+      historySection.style.display = "none";
+      renderHistory(currentUser);
+    }
+
+    function gradeAnswer(answer) {
+      const normalized = answer.trim().toLowerCase();
+      const card = currentDeck[currentIndex];
+      return card.answers.includes(normalized);
+    }
+
+    function handleEvaluation(isCorrect, customMessage) {
+      hasEvaluated = true;
+      score.total += 1;
+      feedback.classList.remove("correct", "incorrect");
+      if (isCorrect) {
+        score.correct += 1;
+        feedback.textContent = customMessage || `Nice! ${currentDeck[currentIndex].symbol} is ${currentDeck[currentIndex].answers[0]}.`;
+        feedback.classList.add("correct");
+      } else {
+        feedback.textContent = customMessage || `Keep at it! Correct reading: ${currentDeck[currentIndex].answers[0]}.`;
+        feedback.classList.add("incorrect");
+      }
+      updateScoreboard();
+      nextBtn.disabled = false;
+      checkBtn.disabled = true;
+      revealBtn.disabled = true;
+      input.disabled = true;
+      if (isCorrect) {
+        playFeedbackSound(true);
+      } else {
+        const speakTarget = currentDeck[currentIndex] && currentDeck[currentIndex].speech
+          ? currentDeck[currentIndex].speech
+          : currentDeck[currentIndex].symbol;
+        speakJapanese(speakTarget);
+      }
+      nextBtn.focus();
+    }
+
+    function revealAnswer() {
+      if (hasEvaluated) return;
+      const revealMessage = `Answer: ${currentDeck[currentIndex].answers[0]}`;
+      handleEvaluation(false, revealMessage);
+    }
+
+    function goToNextCard() {
+      currentIndex += 1;
+      if (currentIndex >= currentDeck.length) {
+        finishSession();
+        return;
+      }
+      input.disabled = false;
+      checkBtn.disabled = false;
+      showCard();
+    }
+
+    function finishSession() {
+      flashcardSection.style.display = "none";
+      setupSection.style.display = "grid";
+      historySection.style.display = "grid";
+      startBtn.textContent = "Practice Again";
+      startBtn.focus();
+      hintEl.textContent = "";
+      const accuracy = score.total === 0 ? 0 : Math.round((score.correct / score.total) * 100);
+      if (currentUser) {
+        recordSession({
+          username: currentUser,
+          deck: currentDeckId,
+          script: currentDeckId === "syllabary" ? currentScript : null,
+          correct: score.correct,
+          total: score.total,
+          accuracy,
+          timestamp: new Date().toISOString()
+        });
+      }
+      alert(`Session complete! Final score: ${score.correct} / ${score.total} (${accuracy}% accuracy).`);
+    }
+
+    startBtn.addEventListener("click", () => {
+      ensureAudioContext();
+      startPractice();
+    });
+
+    scriptRadios.forEach((radio) => {
+      radio.addEventListener("change", updateCardCountBounds);
+    });
+
+    deckRadios.forEach((radio) => {
+      radio.addEventListener("change", updateCardCountBounds);
+    });
+
+    hintToggle.addEventListener("change", () => {
+      const deckId = getSelectedDeck();
+      if (deckId !== "kanji") {
+        hintsEnabled = false;
+        hintToggle.checked = false;
+        hintEl.textContent = "";
+        return;
+      }
+      hintsEnabled = hintToggle.checked;
+      updateHintForCurrentCard();
+    });
+
+    usernameInput.addEventListener("input", (event) => {
+      renderHistory(event.target.value);
+    });
+
+    form.addEventListener("submit", (event) => {
+      event.preventDefault();
+      if (hasEvaluated) return;
+      const result = gradeAnswer(input.value);
+      const message = result
+        ? `Nice! ${currentDeck[currentIndex].symbol} is ${currentDeck[currentIndex].answers[0]}.`
+        : `Keep at it! Correct reading: ${currentDeck[currentIndex].answers[0]}.`;
+      handleEvaluation(result, message);
+    });
+
+    revealBtn.addEventListener("click", revealAnswer);
+    nextBtn.addEventListener("click", goToNextCard);
+
+    updateCardCountBounds();
+    renderHistory(usernameInput.value || "");
+  </script>
+</body>
+</html>
